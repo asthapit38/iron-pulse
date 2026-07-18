@@ -41,7 +41,7 @@ export default function SetupPage() {
         setSubmitError(body.error ?? "Something went wrong.");
         return;
       }
-      router.push("/login");
+      router.push("/setup/gym");
     },
   });
 

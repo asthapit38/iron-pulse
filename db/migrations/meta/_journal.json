@@ -8,6 +8,13 @@
       "when": 1784229097238,
       "tag": "0000_furry_tempest",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1784392963683,
+      "tag": "0001_quiet_polaris",
+      "breakpoints": true
     }
   ]
 }

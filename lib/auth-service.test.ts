@@ -17,13 +17,13 @@ describe("bootstrapOwner", () => {
       password: "correct-horse-battery-staple",
     });
 
-    expect(created.role).toBe("owner");
-    expect(created.emailVerified).toBe(true);
+    expect(created.user.role).toBe("owner");
+    expect(created.user.emailVerified).toBe(true);
 
     const [storedAccount] = await db
       .select()
       .from(account)
-      .where(eq(account.userId, created.id));
+      .where(eq(account.userId, created.user.id));
 
     expect(storedAccount).toBeDefined();
     expect(storedAccount.providerId).toBe("credential");
@@ -32,6 +32,17 @@ describe("bootstrapOwner", () => {
       password: "correct-horse-battery-staple",
     });
     expect(passwordMatches).toBe(true);
+  });
+
+  it("signs the owner in, returning a session cookie", async () => {
+    const { headers } = await bootstrapOwner({
+      name: "Gym Owner",
+      email: "owner@example.com",
+      password: "correct-horse-battery-staple",
+    });
+
+    const setCookie = headers.getSetCookie();
+    expect(setCookie.some((entry) => entry.includes("better-auth.session_token"))).toBe(true);
   });
 
   it("rejects bootstrapping a second owner once one already exists", async () => {
