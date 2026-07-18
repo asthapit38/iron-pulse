@@ -18,10 +18,14 @@ export async function POST(request: Request) {
 
   try {
     const created = await bootstrapOwner(parsed.data);
-    return NextResponse.json(
-      { id: created.id, name: created.name, email: created.email, role: created.role },
+    const response = NextResponse.json(
+      { id: created.user.id, name: created.user.name, email: created.user.email, role: created.user.role },
       { status: 201 },
     );
+    for (const cookie of created.headers.getSetCookie()) {
+      response.headers.append("Set-Cookie", cookie);
+    }
+    return response;
   } catch (error) {
     if (error instanceof OwnerAlreadyExistsError) {
       return NextResponse.json({ error: error.message }, { status: 409 });

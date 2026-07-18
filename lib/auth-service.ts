@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
 import { db } from "@/lib/db";
 import { user, account } from "@/db/schema";
+import { auth } from "@/lib/auth";
 
 export class OwnerAlreadyExistsError extends Error {
   constructor() {
@@ -21,7 +22,7 @@ export async function bootstrapOwner(input: { name: string; email: string; passw
 
   const passwordHash = await hashPassword(input.password);
 
-  return db.transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     const [createdUser] = await tx
       .insert(user)
       .values({
@@ -43,4 +44,11 @@ export async function bootstrapOwner(input: { name: string; email: string; passw
 
     return createdUser;
   });
+
+  const { response, headers } = await auth.api.signInEmail({
+    body: { email: input.email, password: input.password },
+    returnHeaders: true,
+  });
+
+  return { user: response.user, headers };
 }
